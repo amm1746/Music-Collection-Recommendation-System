@@ -1,17 +1,62 @@
 import psycopg, os
 from sshtunnel import SSHTunnelForwarder
+from modify_collection import *
 
 DB_NAME = "p32001_02"
+current_user = None
 
 def database_loop(cursor):
+    global current_user
     print("Welcome!")
     while True:
-        command = input()
+        command = input("> ").strip().lower()
+
+        if command not in {"exit", "login", "signup"} and not current_user:
+            print("Please log in first.")
+            continue
+
         match command:
             case "exit":
                 print("Exiting...")
                 return
-            # Add commands below
+
+            case "add_song":
+                collection_id = input("Enter collection ID: ")
+                song_id = input("Enter song ID: ")
+                add_song_to_collection(cursor, collection_id, song_id)
+
+            case "add_album":
+                collection_id = input("Enter collection ID: ")
+                album_id = input("Enter album ID: ")
+                add_album_to_collection(cursor, collection_id, album_id)
+
+            case "remove_song":
+                collection_id = input("Enter collection ID: ")
+                song_id = input("Enter song ID: ")
+                remove_song_from_collection(cursor, collection_id, song_id)
+
+            case "remove_album":
+                collection_id = input("Enter collection ID: ")
+                album_id = input("Enter album ID: ")
+                remove_album_from_collection(cursor, collection_id, album_id)
+
+            case "rename_collection":
+                collection_id = input("Enter collection ID: ")
+                new_name = input("Enter new collection name: ")
+                rename_collection(cursor, collection_id, new_name)
+
+            case "delete_collection":
+                collection_id = input("Enter collection ID: ")
+                delete_collection(cursor, collection_id)
+
+            case "listen_song":
+                song_id = input("Enter song ID: ")
+                listen_to_song(cursor, current_user, song_id)
+
+            case "listen_collection":
+                collection_id = input("Enter collection ID: ")
+                listen_to_collection(cursor, current_user, collection_id)
+
             case _:
                 print("Unrecognized command.")
 
