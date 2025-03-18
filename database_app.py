@@ -1,12 +1,12 @@
 import psycopg, os
 from sshtunnel import SSHTunnelForwarder
 from modify_collection import *
+from user_management import *
 
 DB_NAME = "p32001_02"
-current_user = None
 
 def database_loop(cursor):
-    global current_user
+    current_user = None
     print("Welcome!")
     while True:
         command = input("> ").strip().lower()
@@ -19,6 +19,30 @@ def database_loop(cursor):
             case "exit":
                 print("Exiting...")
                 return
+            
+            case "logout":
+                current_user = None
+                print("You are now logged out.")
+            
+            case "login":
+                if current_user:
+                    print(f"You are already logged in as {current_user}.")
+                    continue
+                username = input("Username: ")
+                password = input("Password: ")
+                current_user = log_in_user(cursor, username, password)
+
+            case "signup":
+                if current_user:
+                    print(f"You are already logged in as {current_user}.")
+                    continue
+                username = input("Username: ")
+                if not username_available(cursor, username):
+                    continue
+                email = input("Email: ")
+                if not email_available(cursor, email):
+                    continue
+                sign_up_user(cursor, username, email)
 
             case "add_song":
                 collection_id = input("Enter collection ID: ")
