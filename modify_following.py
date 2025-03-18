@@ -59,5 +59,5 @@ def search_user_by_email(cursor, user2_email):
     for row in rows:
         if row != NULL:
             print(f"Found user {row} matching email {user2_email}")
-        else
+        else:
             print(f"No user matching email {user2_email}")
