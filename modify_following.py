@@ -41,7 +41,7 @@ def unfollow_user(cursor, username1, username2):
     cursor.execute(sql, (username1, username2))
     print(f"User {username2} removed from following.")
 
-def search_by_email(cursor, user2_email):
+def search_user_by_email(cursor, user2_email):
     """
         Given the desired email to search with, any username of a user with said email will
         be printed.

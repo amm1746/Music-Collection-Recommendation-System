@@ -2,6 +2,7 @@ import psycopg, os
 from sshtunnel import SSHTunnelForwarder
 from modify_collection import *
 from user_management import *
+from modify_following import *
 
 DB_NAME = "p32001_02"
 
@@ -80,6 +81,18 @@ def database_loop(cursor):
             case "listen_collection":
                 collection_id = input("Enter collection ID: ")
                 listen_to_collection(cursor, current_user, collection_id)
+
+            case "follow_user":
+                username2 = input("Enter username you want to follow: ")
+                follow_user(cursor, current_user, username2)
+
+            case "unfollow_user":
+                username2 = input("Enter username you want to unfollow: ")
+                unfollow_user(cursor, current_user, username2)
+
+            case "search_user_by_email":
+                user2_email = input("Enter email you want to search for: ")
+                search_user_by_email(cursor, user2_email)
 
             case _:
                 print("Unrecognized command.")
