@@ -95,10 +95,10 @@ def database_loop(cursor):
                 user2_email = input("Enter email you want to search for: ")
                 search_user_by_email(cursor, user2_email)
 
-            case "search_by_song_name":
+            case "search_by_song":
                 title = input("Enter song name you want to search for: ")
                 sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
-                search_by_song_name(cursor, title, sort_type)
+                search_by_song(cursor, title, sort_type)
 
             case "search_by_album":
                 album = input("Enter album name you want to search for: ")

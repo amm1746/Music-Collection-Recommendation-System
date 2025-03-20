@@ -6,7 +6,7 @@ Filename: search_songs.py
 Date: 3/21/2025
 """
 
-def search_by_song_name(cursor, title, sort_type):
+def search_by_song(cursor, title, sort_type):
     args = ["%" + title.lower() + "%"]
     if sort_type.lower() == 'artist':
         sql = """SELECT title FROM Song
@@ -14,7 +14,7 @@ def search_by_song_name(cursor, title, sort_type):
                  INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
                  WHERE LOWER(title) LIKE %s
                  ORDER BY Artist.artistname"""
-        cursor.execute(sql, (args,))
+        cursor.execute(sql, args)
         rows = cursor.fetchall()
         for row in rows:
             print(f"{row[0]}")
