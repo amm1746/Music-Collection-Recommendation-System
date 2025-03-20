@@ -31,20 +31,21 @@ def search_by_song(cursor, title, sort_type):
 
         for row in rows:
             song_name, artist_name, album_name, length, listen_count = row
-            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {length:<10} {listen_count:<10}")
+            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {length} {listen_count:<10}")
         
     elif sort_type.lower() == 'genre':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, Song_genre.genretype, COUNT(Listens.songID) AS listen_count
+        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, Genre.genrename, COUNT(Listens.songID) AS listen_count
                  FROM Song
                  INNER JOIN album_contains ac ON Song.songid = ac.songid 
                  INNER JOIN Album ON ac.albumid = Album.albumid
                  INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
                  INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 INNER JOIN Song_genre ON Song.songid = Song_genre.songid
+                 INNER JOIN song_genre sg ON Song.songid = sg.songid
+                 INNER JOIN Genre ON sg.genreid = Genre.genreid
                  LEFT JOIN Listens ON Song.songid = Listens.songid
                  WHERE LOWER(Song.title) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song_genre.genretype, Song.length
-                 ORDER BY Song_genre.genretype"""
+                 GROUP BY Song.title, Artist.artistname, Album.albumname, Genre.genrename, Song.length
+                 ORDER BY Genre.genrename"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -56,7 +57,7 @@ def search_by_song(cursor, title, sort_type):
 
         for row in rows:
             song_name, artist_name, album_name, genre, length, listen_count = row
-            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {genre:<20} {length:<10} {listen_count:<10}")
+            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {genre} {length} {listen_count:<10}")
         
     elif sort_type.lower() == 'year ascending':
         sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
@@ -80,7 +81,7 @@ def search_by_song(cursor, title, sort_type):
 
         for row in rows:
             song_name, artist_name, album_name, release_date, length, listen_count = row
-            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {release_date:<20} {length:<10} {listen_count:<10}")
+            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {release_date} {length} {listen_count:<10}")
         
     elif sort_type.lower() == 'year descending':
         sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
@@ -104,7 +105,7 @@ def search_by_song(cursor, title, sort_type):
 
         for row in rows:
             song_name, artist_name, album_name, release_date, length, listen_count = row
-            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {release_date:<20} {length:<10} {listen_count:<10}")
+            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {release_date} {length} {listen_count:<10}")
         
     else:
         sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
@@ -128,7 +129,7 @@ def search_by_song(cursor, title, sort_type):
 
         for row in rows:
             song_name, artist_name, album_name, length, listen_count = row
-            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {length:<10} {listen_count:<10}")
+            print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {length} {listen_count:<10}")
 
 
 def search_by_album(cursor, album, sort_type):
@@ -184,7 +185,7 @@ def search_by_album(cursor, album, sort_type):
 
     for row in rows:
         song_name, artist_name, album_name, length, listen_count = row
-        print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {length:<10} {listen_count:<10}")
+        print(f"{song_name:<25} {artist_name:<20} {album_name:<20} {length} {listen_count:<10}")
 
 
 def search_by_genre(cursor, genre, sort_type):
@@ -238,7 +239,7 @@ def search_by_genre(cursor, genre, sort_type):
 
     for row in rows:
         song_name, artist_name, genre, length, listen_count = row
-        print(f"{song_name:<25} {artist_name:<20} {genre:<20} {length:<10} {listen_count:<10}")
+        print(f"{song_name:<25} {artist_name:<20} {genre:<20} {length} {listen_count:<10}")
 
     print("=" * 80)
 
