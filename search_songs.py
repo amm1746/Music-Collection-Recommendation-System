@@ -20,8 +20,15 @@ def search_by_song_name(cursor, title, sort_type):
             print(f"{row[0]}")
 
     elif sort_type.lower() == 'genre':
-        pass
-        # need to add implementation
+        sql = """SELECT title FROM Song
+                 INNER JOIN song_genre sg ON Song.songid = sg.songid
+                 WHERE LOWER(title) LIKE %s
+                 ORDER BY sg.genretype
+            """
+        cursor.execute(sql, args)
+        rows = cursor.fetchall()
+        for row in rows:
+            print(f"{row[0]}")
 
     else:
         sql = """SELECT title FROM Song
