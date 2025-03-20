@@ -100,6 +100,12 @@ def database_loop(cursor):
                 sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
                 search_by_song_name(cursor, title, sort_type)
 
+            case "create_collection":
+                 collection_name = input("Enter collection name: ")
+                 song_ids_string = input("Enter song IDS (separated by commas): ")
+                 song_ids = [int(song_id.strip()) for song_id in song_ids_string.split(",")]
+                 create_collection(cursor, current_user, collection_name, song_ids)
+
             case _:
                 print("Unrecognized command.")
 
