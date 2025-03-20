@@ -128,7 +128,7 @@ def main():
 
     except Exception as e:
         print("An error occurred.")
-        print("Error:", e)
+        print("Error:", repr(e))
         return
 
 if __name__ == "__main__":
