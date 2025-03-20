@@ -48,31 +48,31 @@ def database_loop(cursor):
             case "add_song":
                 collection_id = input("Enter collection ID: ")
                 song_id = input("Enter song ID: ")
-                add_song_to_collection(cursor, collection_id, song_id)
+                add_song_to_collection(cursor, current_user, collection_id, song_id)
 
             case "add_album":
                 collection_id = input("Enter collection ID: ")
                 album_id = input("Enter album ID: ")
-                add_album_to_collection(cursor, collection_id, album_id)
+                add_album_to_collection(cursor, current_user, collection_id, album_id)
 
             case "remove_song":
                 collection_id = input("Enter collection ID: ")
                 song_id = input("Enter song ID: ")
-                remove_song_from_collection(cursor, collection_id, song_id)
+                remove_song_from_collection(cursor, current_user, collection_id, song_id)
 
             case "remove_album":
                 collection_id = input("Enter collection ID: ")
                 album_id = input("Enter album ID: ")
-                remove_album_from_collection(cursor, collection_id, album_id)
+                remove_album_from_collection(cursor, current_user, collection_id, album_id)
 
             case "rename_collection":
                 collection_id = input("Enter collection ID: ")
                 new_name = input("Enter new collection name: ")
-                rename_collection(cursor, collection_id, new_name)
+                rename_collection(cursor, current_user, collection_id, new_name)
 
             case "delete_collection":
                 collection_id = input("Enter collection ID: ")
-                delete_collection(cursor, collection_id)
+                delete_collection(cursor, current_user, collection_id)
 
             case "listen_song":
                 song_id = input("Enter song ID: ")
