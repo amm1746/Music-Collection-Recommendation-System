@@ -106,6 +106,9 @@ def database_loop(cursor):
                  song_ids = [int(song_id.strip()) for song_id in song_ids_string.split(",")]
                  create_collection(cursor, current_user, collection_name, song_ids)
 
+            case "list_collections":
+                list_collections(cursor, current_user)
+                
             case _:
                 print("Unrecognized command.")
 

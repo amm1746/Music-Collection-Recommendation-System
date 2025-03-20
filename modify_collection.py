@@ -427,4 +427,45 @@ def create_collection(cursor, username, collection_name, song_ids):
          cursor.execute(sql, (song_id, username, collection_name))
  
      print(f"Collection {collection_name} created by {username}.")
-     
+
+def list_collections(cursor, username):
+    """
+     Gets a user's collections (sorted by name) and shows collection name,
+     the number of songs in each collection, and the total duration of each
+     collection in minutes. 
+ 
+     Parameters:
+     cursor (cursor): the cursor used to execute SQL queries
+     username (str): username of user accessing collections
+ 
+     Returns:
+         None
+     """
+    
+    # Lists all user collections (EPOCH helps to convert length format to minutes)
+    sql = """
+        SELECT c.collectionName, 
+        COUNT(cc.songID) AS song_count, 
+        SUM(EXTRACT(EPOCH FROM s.length::INTERVAL) / 60) AS total_duration_minutes
+        FROM Collection c
+        LEFT JOIN Collection_Contains cc ON c.collectionID = cc.collectionID
+        LEFT JOIN Song s ON cc.songID = s.songID
+        WHERE c.username = %s
+        GROUP BY c.collectionName
+        ORDER BY c.collectionName ASC;
+         """
+    
+    cursor.execute(sql, (username,))
+    collections = cursor.fetchall()
+
+    if not collections:
+        print(f"\n{username} has no collections.")
+        return
+    
+    print("\nCollections by ", username)
+    print("Collection Name | Songs | Total Duration (in mins)")
+    print("-" * 50)
+
+    for collection in collections:
+        collection_name, song_count, total_duration = collection
+        print(f"{collection_name: <30} {song_count:<10} {total_duration:<20.2f}")
