@@ -3,6 +3,7 @@ from sshtunnel import SSHTunnelForwarder
 from modify_collection import *
 from user_management import *
 from modify_following import *
+from search_songs import *
 
 DB_NAME = "p32001_02"
 
@@ -93,6 +94,11 @@ def database_loop(cursor):
             case "search_user_by_email":
                 user2_email = input("Enter email you want to search for: ")
                 search_user_by_email(cursor, user2_email)
+
+            case "search_by_song_name":
+                title = input("Enter song name you want to search for: ")
+                sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
+                search_by_song_name(cursor, title, sort_type)
 
             case _:
                 print("Unrecognized command.")

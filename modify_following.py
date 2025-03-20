@@ -53,11 +53,11 @@ def search_user_by_email(cursor, user2_email):
             None
     """
     sql = """SELECT username FROM Users
-             WHERE email LIKE '%s'"""
-    cursor.execute(sql, (user2_email))
+             WHERE email LIKE %s"""
+    cursor.execute(sql, (user2_email,))
     rows = cursor.fetchall()
     for row in rows:
-        if row != NULL:
-            print(f"Found user {row} matching email {user2_email}")
+        if row != None:
+            print(f"Found user {row[0]} matching email {user2_email}")
         else:
             print(f"No user matching email {user2_email}")
