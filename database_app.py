@@ -100,6 +100,11 @@ def database_loop(cursor):
                 sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
                 search_by_song_name(cursor, title, sort_type)
 
+            case "search_by_album":
+                album = input("Enter album name you want to search for: ")
+                sort_type = input("How do you want to sort? (Enter title, artist, genre, year ascending, or year descending) Hit enter to skip: ")
+                search_by_album(cursor, album, sort_type)
+
             case "create_collection":
                  collection_name = input("Enter collection name: ")
                  song_ids_string = input("Enter song IDS (separated by commas): ")
