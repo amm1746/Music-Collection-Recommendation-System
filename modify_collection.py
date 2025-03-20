@@ -174,3 +174,36 @@ def listen_to_collection(cursor, username, collection_id):
           """
     cursor.execute(sql, (username, collection_id))
     print(f"User {username} listened to entire collection {collection_id}.")
+
+def create_collection(cursor, username, collection_name, song_ids):
+    """
+    Creates a new collection for a user and adds songs to it. 
+
+    Parameters:
+    cursor (cursor): the cursor used to execute SQL queries
+    username (str): username of user making collection 
+    collection_name(str): name of the collection
+    song_ids(list[int]): List of song IDS being added to collection
+
+    Returns:
+        None
+    """
+    cursor.execute("""
+        INSERT INTO Collection(username, collectionName)
+        VALUES(%s, %s)
+        """, (username, collection_name))
+    
+    sql = """
+        INSERT INTO Collection_Contains(collectionID, songID)
+        SELECT collectionID, %s
+        FROM Collection
+        WHERE username = %s AND collectionName = %s
+        """
+    
+    for song_id in song_ids:
+        cursor.execute(sql, (song_id, username, collection_name))
+
+    print(f"Collection {collection_name} created by {username}.")
+    
+
+    

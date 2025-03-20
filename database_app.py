@@ -81,6 +81,12 @@ def database_loop(cursor):
                 collection_id = input("Enter collection ID: ")
                 listen_to_collection(cursor, current_user, collection_id)
 
+            case "create_collection":
+                collection_name = input("Enter collection name: ")
+                song_ids_string = input("Enter song IDS (separated by commas): ")
+                song_ids = [int(song_id.strip()) for song_id in song_ids_string.split(",")]
+                create_collection(cursor, current_user, collection_name, song_ids)
+
             case _:
                 print("Unrecognized command.")
 
