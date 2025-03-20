@@ -99,6 +99,11 @@ def database_loop(cursor):
                 title = input("Enter song name you want to search for: ")
                 sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
                 search_by_song(cursor, title, sort_type)
+                
+            case "search_by_artist":
+                artist = input("Enter artist you want to search for: ")
+                sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
+                search_by_artist(cursor, artist, sort_type)
 
             case "search_by_album":
                 album = input("Enter album name you want to search for: ")
