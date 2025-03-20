@@ -2,6 +2,8 @@ import psycopg, os
 from sshtunnel import SSHTunnelForwarder
 from modify_collection import *
 from user_management import *
+from modify_following import *
+from search_songs import *
 
 DB_NAME = "p32001_02"
 
@@ -47,31 +49,31 @@ def database_loop(cursor):
             case "add_song":
                 collection_id = input("Enter collection ID: ")
                 song_id = input("Enter song ID: ")
-                add_song_to_collection(cursor, collection_id, song_id)
+                add_song_to_collection(cursor, current_user, collection_id, song_id)
 
             case "add_album":
                 collection_id = input("Enter collection ID: ")
                 album_id = input("Enter album ID: ")
-                add_album_to_collection(cursor, collection_id, album_id)
+                add_album_to_collection(cursor, current_user, collection_id, album_id)
 
             case "remove_song":
                 collection_id = input("Enter collection ID: ")
                 song_id = input("Enter song ID: ")
-                remove_song_from_collection(cursor, collection_id, song_id)
+                remove_song_from_collection(cursor, current_user, collection_id, song_id)
 
             case "remove_album":
                 collection_id = input("Enter collection ID: ")
                 album_id = input("Enter album ID: ")
-                remove_album_from_collection(cursor, collection_id, album_id)
+                remove_album_from_collection(cursor, current_user, collection_id, album_id)
 
             case "rename_collection":
                 collection_id = input("Enter collection ID: ")
                 new_name = input("Enter new collection name: ")
-                rename_collection(cursor, collection_id, new_name)
+                rename_collection(cursor, current_user, collection_id, new_name)
 
             case "delete_collection":
                 collection_id = input("Enter collection ID: ")
-                delete_collection(cursor, collection_id)
+                delete_collection(cursor, current_user, collection_id)
 
             case "listen_song":
                 song_id = input("Enter song ID: ")
@@ -81,11 +83,22 @@ def database_loop(cursor):
                 collection_id = input("Enter collection ID: ")
                 listen_to_collection(cursor, current_user, collection_id)
 
-            case "create_collection":
-                collection_name = input("Enter collection name: ")
-                song_ids_string = input("Enter song IDS (separated by commas): ")
-                song_ids = [int(song_id.strip()) for song_id in song_ids_string.split(",")]
-                create_collection(cursor, current_user, collection_name, song_ids)
+            case "follow_user":
+                username2 = input("Enter username you want to follow: ")
+                follow_user(cursor, current_user, username2)
+
+            case "unfollow_user":
+                username2 = input("Enter username you want to unfollow: ")
+                unfollow_user(cursor, current_user, username2)
+
+            case "search_user_by_email":
+                user2_email = input("Enter email you want to search for: ")
+                search_user_by_email(cursor, user2_email)
+
+            case "search_by_song_name":
+                title = input("Enter song name you want to search for: ")
+                sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
+                search_by_song_name(cursor, title, sort_type)
 
             case _:
                 print("Unrecognized command.")
@@ -121,7 +134,7 @@ def main():
 
     except Exception as e:
         print("An error occurred.")
-        print("Error:", e)
+        print("Error:", repr(e))
         return
 
 if __name__ == "__main__":
