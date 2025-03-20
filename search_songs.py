@@ -27,7 +27,7 @@ def search_by_song_name(cursor, title, sort_type):
         sql = """SELECT title FROM Song
                  WHERE LOWER(title) LIKE %s
                  ORDER BY title"""
-        cursor.execute(sql, (args,))
+        cursor.execute(sql, args)
         rows = cursor.fetchall()
         #print(len(rows))
         for row in rows:
