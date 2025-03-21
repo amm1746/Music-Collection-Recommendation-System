@@ -1,6 +1,7 @@
 """
 Miscellaneous database functions that do not fit better elsewhere.
 """
+from psycopg.errors import *
 
 """
 Allows the current user to give a song a star rating to songs they have listened to.
@@ -14,8 +15,6 @@ Parameters:
 Returns:
     None
 """
-from psycopg.errors import *
-
 def rate_song(cursor, username, song_id, rating):
     sql = """SELECT 1 
              FROM listens
