@@ -130,7 +130,7 @@ def search_by_song(cursor, title, sort_type):
         for row in rows:
             song_name, artist_name, album_name, length, listen_count = row
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(length):<20} {listen_count}")
-###########################################################################################################################
+
 def search_by_artist(cursor, artist, sort_type):
     args = ["%" + artist.lower() + "%"]
 
@@ -256,8 +256,6 @@ def search_by_artist(cursor, artist, sort_type):
             song_name, artist_name, album_name, length, listen_count = row
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(length):<20} {listen_count}")
 
-#################################################################################################################
-
 def search_by_album(cursor, album, sort_type):
     args = ["%" + album.lower() + "%"]
     if sort_type.lower() == 'artist name':
@@ -380,7 +378,6 @@ def search_by_album(cursor, album, sort_type):
         song_name, artist_name, album_name, length, listen_count = row
         print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(length):<20} {listen_count}")
 
-##################################################################################################################
 def search_by_genre(cursor, genre, sort_type):
     args = ["%" + genre.lower() + "%"]
 
