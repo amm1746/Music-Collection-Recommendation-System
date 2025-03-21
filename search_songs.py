@@ -23,16 +23,17 @@ def search_by_song(cursor, title, sort_type):
     args = ["%" + title.lower() + "%"]
 
     if sort_type.lower() == 'artist name':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid  
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Song.title) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length
-                 ORDER BY Artist.artistname"""
+        sql = """SELECT title, artistname, albumname, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid  
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Song.title) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.songID) AS T
+                 ORDER BY artistname"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -47,18 +48,19 @@ def search_by_song(cursor, title, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(length):<20} {listen_count}")
         
     elif sort_type.lower() == 'genre':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, Genre.genrename, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 INNER JOIN song_genre sg ON Song.songid = sg.songid
-                 INNER JOIN Genre ON sg.genreid = Genre.genreid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Song.title) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Genre.genrename, Song.length
-                 ORDER BY Genre.genrename"""
+        sql = """SELECT title, artistname, albumname, length, genrename, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, Genre.genrename, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    INNER JOIN song_genre sg ON Song.songid = sg.songid
+                    INNER JOIN Genre ON sg.genreid = Genre.genreid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Song.title) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Genre.genrename, Song.length, Song.songID) AS T
+                 ORDER BY genrename"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -73,16 +75,17 @@ def search_by_song(cursor, title, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(genre):<10} {str(length):<20} {listen_count}")
         
     elif sort_type.lower() == 'year ascending':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Song.title) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate
-                 ORDER BY Song.releasedate ASC"""
+        sql = """SELECT title, artistname, albumname, releasedate, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Song.title) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate, Song.songID) AS T
+                 ORDER BY releasedate ASC"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -97,16 +100,17 @@ def search_by_song(cursor, title, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(release_date):<20} {str(length):<10} {listen_count}")
         
     elif sort_type.lower() == 'year descending':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Song.title) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate
-                 ORDER BY Song.releasedate DESC"""
+        sql = """SELECT title, artistname, albumname, releasedate, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Song.title) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate, Song.songID) AS T
+                 ORDER BY releasedate DESC"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -121,16 +125,17 @@ def search_by_song(cursor, title, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(release_date):<20} {str(length):<10} {listen_count}")
         
     else:
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Song.title) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length
-                 ORDER BY Song.title"""
+        sql = """SELECT title, artistname, albumname, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Song.title) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.songID) AS T
+                 ORDER BY title"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -162,16 +167,17 @@ def search_by_artist(cursor, artist, sort_type):
     args = ["%" + artist.lower() + "%"]
 
     if sort_type.lower() == 'artist name':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid  
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Artist.artistname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length
-                 ORDER BY Artist.artistname"""
+        sql = """SELECT title, artistname, albumname, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid  
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Artist.artistname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.songID) AS T
+                 ORDER BY artistname"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -186,18 +192,19 @@ def search_by_artist(cursor, artist, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(length):<20} {listen_count}")
         
     elif sort_type.lower() == 'genre':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, Genre.genrename, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 INNER JOIN song_genre sg ON Song.songid = sg.songid
-                 INNER JOIN Genre ON sg.genreid = Genre.genreid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Artist.artistname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Genre.genrename, Song.length
-                 ORDER BY Genre.genrename"""
+        sql = """SELECT title, artistname, albumname, length, genrename, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, Genre.genrename, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    INNER JOIN song_genre sg ON Song.songid = sg.songid
+                    INNER JOIN Genre ON sg.genreid = Genre.genreid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Artist.artistname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Genre.genrename, Song.length, Song.songID) AS T
+                 ORDER BY genrename"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -212,16 +219,17 @@ def search_by_artist(cursor, artist, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(genre):<10} {str(length):<20} {listen_count}")
         
     elif sort_type.lower() == 'year ascending':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Artist.artistname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate
-                 ORDER BY Song.releasedate ASC"""
+        sql = """SELECT title, artistname, albumname, releasedate, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Artist.artistname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate, Song.songID) AS T
+                 ORDER BY releasedate ASC"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -236,16 +244,17 @@ def search_by_artist(cursor, artist, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(release_date):<20} {str(length):<10} {listen_count}")
         
     elif sort_type.lower() == 'year descending':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Artist.artistname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate
-                 ORDER BY Song.releasedate DESC"""
+        sql = """SELECT title, artistname, albumname, releasedate, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Artist.artistname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate, Song.songID) AS T
+                 ORDER BY releasedate DESC"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -260,16 +269,17 @@ def search_by_artist(cursor, artist, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(release_date):<20} {str(length):<10} {listen_count}")
         
     else:
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Artist.artistname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length
-                 ORDER BY Song.title"""
+        sql = """SELECT title, artistname, albumname, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Artist.artistname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.songID) AS T
+                 ORDER BY title"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -299,31 +309,33 @@ def search_by_album(cursor, album, sort_type):
     """
     args = ["%" + album.lower() + "%"]
     if sort_type.lower() == 'artist name':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid  
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Album.albumname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length
-                 ORDER BY Artist.artistname"""
+        sql = """SELECT title, artistname, albumname, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid  
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Album.albumname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.songID) AS T
+                 ORDER BY artistname"""
         cursor.execute(sql, args)
 
     elif sort_type.lower() == 'genre':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, g.genrename, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 INNER JOIN song_genre sg ON Song.songid = sg.songid
-                 INNER JOIN genre g ON sg.genreid = g.genreid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Album.albumname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, g.genrename
-                 ORDER BY g.genrename"""
+        sql = """SELECT title, artistname, albumname, length, genrename, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, g.genrename, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    INNER JOIN song_genre sg ON Song.songid = sg.songid
+                    INNER JOIN genre g ON sg.genreid = g.genreid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Album.albumname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, g.genrename, Song.songID) AS T
+                 ORDER BY genrename"""
         cursor.execute(sql, args)
 
         rows = cursor.fetchall()
@@ -341,16 +353,17 @@ def search_by_album(cursor, album, sort_type):
         return
     
     elif sort_type.lower() == 'year ascending':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Album.albumname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate
-                 ORDER BY Song.releasedate ASC"""
+        sql = """SELECT title, artistname, albumname, releasedate, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Album.albumname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate, Song.songID) AS T
+                 ORDER BY releasedate ASC"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -367,16 +380,17 @@ def search_by_album(cursor, album, sort_type):
         return
     
     elif sort_type.lower() == 'year descending':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Album.albumname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate
-                 ORDER BY Song.releasedate DESC"""
+        sql = """SELECT title, artistname, albumname, releasedate, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Album.albumname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.releasedate, Song.songID) AS T
+                 ORDER BY releasedate DESC"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -393,16 +407,17 @@ def search_by_album(cursor, album, sort_type):
         return
 
     else:  
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(Album.albumname) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length
-                 ORDER BY Song.title"""
+        sql = """SELECT title, artistname, albumname, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(Album.albumname) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, Song.length, Song.songID) AS T
+                 ORDER BY title"""
         cursor.execute(sql, args)
 
     rows = cursor.fetchall()
@@ -434,48 +449,51 @@ def search_by_genre(cursor, genre, sort_type):
     args = ["%" + genre.lower() + "%"]
 
     if sort_type.lower() == 'artist name':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN song_genre sg ON Song.songid = sg.songid  
-                 INNER JOIN genre g ON sg.genreid = g.genreid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(g.genrename) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length
-                 ORDER BY Artist.artistname"""
+        sql = """SELECT title, artistname, albumname, genrename, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN song_genre sg ON Song.songid = sg.songid  
+                    INNER JOIN genre g ON sg.genreid = g.genreid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(g.genrename) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, Song.songID) AS T
+                 ORDER BY artistname"""
         cursor.execute(sql, args)
 
     elif sort_type.lower() == 'genre':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN song_genre sg ON Song.songid = sg.songid
-                 INNER JOIN genre g ON sg.genreid = g.genreid  
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(g.genrename) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length
-                 ORDER BY g.genrename"""
+        sql = """SELECT title, artistname, albumname, genrename, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN song_genre sg ON Song.songid = sg.songid
+                    INNER JOIN genre g ON sg.genreid = g.genreid  
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(g.genrename) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, Song.songID) AS T
+                 ORDER BY genrename"""
         cursor.execute(sql, args)
 
     elif sort_type.lower() == 'year ascending':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, g.genrename, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN song_genre sg ON Song.songid = sg.songid
-                 INNER JOIN genre g ON sg.genreid = g.genreid
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(g.genrename) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, Song.releasedate
-                 ORDER BY Song.releasedate ASC"""
+        sql = """SELECT title, artistname, albumname, lgenrename, releasedate, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, g.genrename, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN song_genre sg ON Song.songid = sg.songid
+                    INNER JOIN genre g ON sg.genreid = g.genreid
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(g.genrename) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, Song.releasedate, Song.songID) AS T
+                 ORDER BY releasedate ASC"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -492,18 +510,19 @@ def search_by_genre(cursor, genre, sort_type):
         return
     
     elif sort_type.lower() == 'year descending':
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, g.genrename, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN song_genre sg ON Song.songid = sg.songid
-                 INNER JOIN genre g ON sg.genreid = g.genreid
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid 
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(g.genrename) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, Song.releasedate
-                 ORDER BY Song.releasedate DESC"""
+        sql = """SELECT title, artistname, albumname, genrename, releasedate, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.sondID) Song.title, Artist.artistname, Album.albumname, g.genrename, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN song_genre sg ON Song.songid = sg.songid
+                    INNER JOIN genre g ON sg.genreid = g.genreid
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid 
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(g.genrename) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, Song.releasedate, Song.songID) AS T
+                 ORDER BY releasedate DESC"""
         cursor.execute(sql, args)
         rows = cursor.fetchall()
         if not rows:
@@ -520,18 +539,19 @@ def search_by_genre(cursor, genre, sort_type):
         return
     
     else:
-        sql = """SELECT Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, COUNT(Listens.songID) AS listen_count
-                 FROM Song
-                 INNER JOIN song_genre sg ON Song.songid = sg.songid 
-                 INNER JOIN genre g ON sg.genreid = g.genreid
-                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
-                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                 INNER JOIN album_contains ac ON Song.songid = ac.songid
-                 INNER JOIN Album ON ac.albumid = Album.albumid
-                 LEFT JOIN Listens ON Song.songid = Listens.songid
-                 WHERE LOWER(g.genrename) LIKE %s
-                 GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length
-                 ORDER BY Song.title"""
+        sql = """SELECT title, artistname, albumname, genrename, length, listen_count FROM (
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, COUNT(Listens.songID) AS listen_count
+                    FROM Song
+                    INNER JOIN song_genre sg ON Song.songid = sg.songid 
+                    INNER JOIN genre g ON sg.genreid = g.genreid
+                    INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                    INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                    INNER JOIN album_contains ac ON Song.songid = ac.songid
+                    INNER JOIN Album ON ac.albumid = Album.albumid
+                    LEFT JOIN Listens ON Song.songid = Listens.songid
+                    WHERE LOWER(g.genrename) LIKE %s
+                    GROUP BY Song.title, Artist.artistname, Album.albumname, g.genrename, Song.length, Song.songID) AS T
+                 ORDER BY title"""
         cursor.execute(sql, args)
 
     rows = cursor.fetchall()
