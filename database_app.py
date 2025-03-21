@@ -48,82 +48,82 @@ def database_loop(cursor):
                         continue
                     sign_up_user(cursor, username, email)
 
-                case "add_song":
+                case "add song":
                     collection_id = input("Enter collection ID: ")
                     song_id = input("Enter song ID: ")
                     add_song_to_collection(cursor, current_user, collection_id, song_id)
 
-                case "add_album":
+                case "add album":
                     collection_id = input("Enter collection ID: ")
                     album_id = input("Enter album ID: ")
                     add_album_to_collection(cursor, current_user, collection_id, album_id)
 
-                case "remove_song":
+                case "remove song":
                     collection_id = input("Enter collection ID: ")
                     song_id = input("Enter song ID: ")
                     remove_song_from_collection(cursor, current_user, collection_id, song_id)
 
-                case "remove_album":
+                case "remove album":
                     collection_id = input("Enter collection ID: ")
                     album_id = input("Enter album ID: ")
                     remove_album_from_collection(cursor, current_user, collection_id, album_id)
 
-                case "rename_collection":
+                case "rename collection":
                     collection_id = input("Enter collection ID: ")
                     new_name = input("Enter new collection name: ")
                     rename_collection(cursor, current_user, collection_id, new_name)
 
-                case "delete_collection":
+                case "delete collection":
                     collection_id = input("Enter collection ID: ")
                     delete_collection(cursor, current_user, collection_id)
 
-                case "listen_song":
+                case "listen song":
                     song_id = input("Enter song ID: ")
                     listen_to_song(cursor, current_user, song_id)
 
-                case "listen_collection":
+                case "listen collection":
                     collection_id = input("Enter collection ID: ")
                     listen_to_collection(cursor, current_user, collection_id)
 
-                case "follow_user":
+                case "follow":
                     username2 = input("Enter username you want to follow: ")
                     follow_user(cursor, current_user, username2)
 
-                case "unfollow_user":
+                case "unfollow":
                     username2 = input("Enter username you want to unfollow: ")
                     unfollow_user(cursor, current_user, username2)
 
-                case "search_user_by_email":
+                case "search user":
                     user2_email = input("Enter email you want to search for: ")
                     search_user_by_email(cursor, user2_email)
 
-                case "search_by_song":
+                case "search title":
                     title = input("Enter song name you want to search for: ")
                     sort_type = input("How do you want to sort? (Enter song name, artist name, genre, year ascending, or year descending) Hit enter to skip: ")
                     search_by_song(cursor, title, sort_type)
                     
-                case "search_by_artist":
+                case "search artist":
                     artist = input("Enter artist you want to search for: ")
                     sort_type = input("How do you want to sort? (Enter song name, artist name, genre, year ascending, or year descending) Hit enter to skip: ")
                     search_by_artist(cursor, artist, sort_type)
 
-                case "search_by_album":
+                case "search album":
                     album = input("Enter album name you want to search for: ")
                     sort_type = input("How do you want to sort? (Enter song name, artist name, genre, year ascending, or year descending) Hit enter to skip: ")
                     search_by_album(cursor, album, sort_type)
 
-                case "search_by_genre":
+                case "search genre":
                     genre = input("Enter genre you want to search for: ")
                     sort_type = input("How do you want to sort? (Enter song name, artist name, genre, year ascending, or year descending) Hit enter to skip: ")
                     search_by_genre(cursor, genre, sort_type)
 
-                case "create_collection":
+                case "create collection":
                     collection_name = input("Enter collection name: ")
                     song_ids_string = input("Enter song IDS (separated by commas): ")
                     song_ids = [int(song_id.strip()) for song_id in song_ids_string.split(",")]
                     create_collection(cursor, current_user, collection_name, song_ids)
 
-                case "list_collections":
+                case "list collections":
                     list_collections(cursor, current_user)
                     
                 case "rate":
