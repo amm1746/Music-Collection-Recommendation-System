@@ -1,12 +1,25 @@
 """
 Represents all the ways a user can search for songs
 
-Author: Chelsea Malach
+Authors: Chelsea Malach, Alexandra Mantagas
 Filename: search_songs.py
 Date: 3/21/2025
 """
 
 def search_by_song(cursor, title, sort_type):
+    """
+    Given a song title or part of a title and the desired manner for the results to be sorted, prints the song name, artist, album, 
+    length, and listen count of a song with the title segment present somewhere in the song name, sorted as requested. Also prints the
+    genre when sorting by genre and the release date when sorting by year ascending/descending.
+
+    Parameters:
+        cursor (cursor): the cursor used to execute SQL queries
+        title (str): the title or title segment to be searched for
+        sort_type (str): the way that the user wants the results to be sorted (alphabetically by title, artist, album, or by year
+        ascending/descending)
+    Returns:
+        None
+    """
     args = ["%" + title.lower() + "%"]
 
     if sort_type.lower() == 'artist name':
@@ -132,6 +145,20 @@ def search_by_song(cursor, title, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(length):<20} {listen_count}")
 
 def search_by_artist(cursor, artist, sort_type):
+    """
+    Given an artist name or part of an artist name and the desired manner for the results to be sorted, prints the song name, artist, album, 
+    length, and listen count of a song with the artist name segment present somewhere in the artist name, sorted as requested. Also prints the
+    genre when sorting by genre and the release date when sorting by year ascending/descending.
+
+    Parameters:
+        cursor (cursor): the cursor used to execute SQL queries
+        artist (str): the artist name or artist name segment to be searched for
+        sort_type (str): the way that the user wants the results to be sorted (alphabetically by title, artist, album, genre or by year
+        ascending/descending)
+    Returns:
+        None
+    """
+    
     args = ["%" + artist.lower() + "%"]
 
     if sort_type.lower() == 'artist name':
@@ -257,6 +284,19 @@ def search_by_artist(cursor, artist, sort_type):
             print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(length):<20} {listen_count}")
 
 def search_by_album(cursor, album, sort_type):
+    """
+    Given an album name or part of an album name and the desired manner for the results to be sorted, prints the song name, artist, album, albumid,
+    length, and listen count of a song with the album name segment present somewhere in the album name, sorted as requested. Also prints the
+    genre when sorting by genre and the release date when sorting by year ascending/descending.
+
+    Parameters:
+        cursor (cursor): the cursor used to execute SQL queries
+        album (str): the album name or album name segment to be searched for
+        sort_type (str): the way that the user wants the results to be sorted (alphabetically by title, artist, album, genre or by year
+        ascending/descending)
+    Returns:
+        None
+    """
     args = ["%" + album.lower() + "%"]
     if sort_type.lower() == 'artist name':
         sql = """SELECT Song.title, Artist.artistname, Album.albumname, Song.length, COUNT(Listens.songID) AS listen_count
@@ -379,6 +419,18 @@ def search_by_album(cursor, album, sort_type):
         print(f"{song_name:<50} {artist_name:<50} {album_name:<45} {str(length):<20} {listen_count}")
 
 def search_by_genre(cursor, genre, sort_type):
+    """
+    Given a genre name or part of an genre name and the desired manner for the results to be sorted, prints the song name, artist, genre, album, albumid,
+    length, release date, and listen count of a song with the genre name segment present somewhere in the genre, sorted as requested.
+
+    Parameters:
+        cursor (cursor): the cursor used to execute SQL queries
+        genre (str): the genre name or genre name segment to be searched for
+        sort_type (str): the way that the user wants the results to be sorted (alphabetically by title, artist, album, genre or by year
+        ascending/descending)
+    Returns:
+        None
+    """
     args = ["%" + genre.lower() + "%"]
 
     if sort_type.lower() == 'artist name':
