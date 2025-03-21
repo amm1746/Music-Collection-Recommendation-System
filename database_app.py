@@ -97,22 +97,22 @@ def database_loop(cursor):
 
             case "search_by_song":
                 title = input("Enter song name you want to search for: ")
-                sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
+                sort_type = input("How do you want to sort? (Enter song name, artist name, genre, year ascending, or year descending) Hit enter to skip: ")
                 search_by_song(cursor, title, sort_type)
                 
             case "search_by_artist":
                 artist = input("Enter artist you want to search for: ")
-                sort_type = input("How do you want to sort? (Enter Title, Artist, Genre, Year ascending, or Year descending) Hit enter to skip: ")
+                sort_type = input("How do you want to sort? (Enter song name, artist name, genre, year ascending, or year descending) Hit enter to skip: ")
                 search_by_artist(cursor, artist, sort_type)
 
             case "search_by_album":
                 album = input("Enter album name you want to search for: ")
-                sort_type = input("How do you want to sort? (Enter title, artist, genre, year ascending, or year descending) Hit enter to skip: ")
+                sort_type = input("How do you want to sort? (Enter song name, artist name, genre, year ascending, or year descending) Hit enter to skip: ")
                 search_by_album(cursor, album, sort_type)
 
             case "search_by_genre":
                 genre = input("Enter genre you want to search for: ")
-                sort_type = input("How do you want to sort? (Enter title, artist, genre, year ascending, or year descending) Hit enter to skip: ")
+                sort_type = input("How do you want to sort? (Enter song name, artist name, genre, year ascending, or year descending) Hit enter to skip: ")
                 search_by_genre(cursor, genre, sort_type)
 
             case "create_collection":
