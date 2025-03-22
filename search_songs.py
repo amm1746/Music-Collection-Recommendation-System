@@ -511,7 +511,7 @@ def search_by_genre(cursor, genre, sort_type):
     
     elif sort_type.lower() == 'year descending':
         sql = """SELECT title, artistname, albumname, genrename, releasedate, length, listen_count FROM (
-                    SELECT DISTINCT ON (Song.sondID) Song.title, Artist.artistname, Album.albumname, g.genrename, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
+                    SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, Album.albumname, g.genrename, Song.releasedate, Song.length, COUNT(Listens.songID) AS listen_count
                     FROM Song
                     INNER JOIN song_genre sg ON Song.songid = sg.songid
                     INNER JOIN genre g ON sg.genreid = g.genreid
