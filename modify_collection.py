@@ -452,7 +452,7 @@ def list_collections(cursor, username):
         LEFT JOIN Song s ON cc.songID = s.songID
         WHERE c.username = %s
         GROUP BY c.collectionName
-        ORDER BY c.collectionName ASC;
+        ORDER BY c.collectionName ASC
          """
     
     cursor.execute(sql, (username,))

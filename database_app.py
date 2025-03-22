@@ -129,7 +129,7 @@ def database_loop(cursor):
                 case "rate":
                     song_id = input("Enter song ID: ")
                     rating = input("Enter rating (1-5): ")
-                    rate_song(cursor, current_user, song_id, rating);
+                    rate_song(cursor, current_user, song_id, rating)
 
                 case _:
                     print("Unrecognized command.")

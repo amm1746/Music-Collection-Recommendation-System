@@ -24,7 +24,7 @@ def rate_song(cursor, username, song_id, rating):
 
     if not listened_to_song:
         print("You may not rate a song that you haven't listened to.")
-        return;
+        return
     try:
         sql = """SELECT 1
                  FROM rates
