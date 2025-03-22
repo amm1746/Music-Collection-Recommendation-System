@@ -54,8 +54,8 @@ def add_song_to_collection(cursor, username, collection_id, song_id):
         return
 
     # Inserts the song into the collection if all cases pass
-    sql = """INSERT INTO Collection_Contains (collectionID, songID)
-             VALUES (%s, %s)"""
+    sql = """INSERT INTO Collection_Contains (collectionID, songID, dateAdded)
+             VALUES (%s, %s, now()::date)"""
     cursor.execute(sql, (collection_id, song_id))
     print(f"Song {song_id} added to collection {collection_id}.")
 
@@ -125,8 +125,8 @@ def add_album_to_collection(cursor, username, collection_id, album_id):
     # Inserts all the songs from the album that are not already in the collection
     for s_id in missing_song_ids:
         cursor.execute("""
-            INSERT INTO Collection_Contains (collectionID, songID)
-            VALUES (%s, %s)
+            INSERT INTO Collection_Contains (collectionID, songID, dateAdded)
+            VALUES (%s, %s, now()::date)
         """, (collection_id, s_id))
 
     print(f"All songs from album {album_id} added to collection {collection_id}.")
@@ -233,13 +233,14 @@ def remove_album_from_collection(cursor, username, collection_id, album_id):
         return
 
     # Deletes album of songs from the collection
-    song_ids_tuple = tuple(s_id for (s_id,) in overlapping_songs)
+    song_ids_list = [s_id for (s_id,) in overlapping_songs]
+    print(str(song_ids_list))
     sql = """
         DELETE FROM Collection_Contains
          WHERE collectionID = %s
-           AND songID IN %s
+           AND songID = ANY(%s)
     """
-    cursor.execute(sql, (collection_id, song_ids_tuple))
+    cursor.execute(sql, (collection_id, song_ids_list))
     print(f"Removed album {album_id}'s songs from collection {collection_id}.")
 
 
@@ -416,15 +417,18 @@ def create_collection(cursor, username, collection_name, song_ids):
          VALUES(%s, %s)
          """, (username, collection_name))
      
+     sql = """SELECT collectionID
+              FROM collection
+              WHERE username = %s AND collectionName = %s"""
+     cursor.execute(sql, (username, collection_name))
+     collection_id = cursor.fetchone()[0]
      sql = """
-         INSERT INTO Collection_Contains(collectionID, songID)
-         SELECT collectionID, %s
-         FROM Collection
-         WHERE username = %s AND collectionName = %s
+         INSERT INTO Collection_Contains(collectionID, songID, dateAdded)
+         VALUES (%s, %s, now()::date)
          """
      
      for song_id in song_ids:
-         cursor.execute(sql, (song_id, username, collection_name))
+         cursor.execute(sql, (collection_id, song_id))
  
      print(f"Collection {collection_name} created by {username}.")
 
