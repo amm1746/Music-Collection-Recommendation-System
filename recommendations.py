@@ -31,4 +31,33 @@ def top_songs_thirty_days(cursor):
 
 def top_songs_by_followers(cursor, username):
     """
+    Lists the top 50 most streamed songs by a users followers.
+    Parameters:
+        cursor (cursor): the cursor used to execute SQL queries
+        username (text): the current user
+    Returns:
+        None
     """
+    sql = """SELECT title, artistname, listen_count FROM (
+                SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, COUNT(Listens.songID) AS listen_count
+                FROM Song
+                INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
+                INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
+                INNER JOIN Following ON %s = Following.username1
+                LEFT JOIN Listens ON Following.username2 = Listens.username
+                GROUP BY Song.title, Artist.artistname, Song.songID) AS T
+             ORDER BY listen_count DESC
+             LIMIT 50
+             """
+    cursor.execute(sql, (username,))
+    rows = cursor.fetchall()
+    if not rows:
+        print("\n What")
+        return
+        
+    print(f"{'Song Name': <50} {'Artist': <50} {'Listen Count':<10}")
+    print("-" * 193)
+
+    for row in rows:
+        title, artistname, listen_count = row
+        print(f"{title:<50} {artistname:<50} {listen_count}")
