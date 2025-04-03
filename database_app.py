@@ -5,6 +5,7 @@ from user_management import *
 from modify_following import *
 from search_songs import *
 from misc import *
+from recommendations import *
 
 DB_NAME = "p32001_02"
 
@@ -131,6 +132,14 @@ def database_loop(cursor):
                     rating = input("Enter rating (1-5): ")
                     rate_song(cursor, current_user, song_id, rating)
 
+                case "top songs":
+                    list_type = input("Enter '1' if you want to view 50 most popular songs in the last 30 days or '2' if you want to view 50 most popular songs among your followers: ")
+                    if (list_type == '1'):
+                        top_songs_thirty_days(cursor)
+                    elif (list_type == '2'):
+                        top_songs_by_followers(cursor, current_user)
+                    else:
+                        print(f"Please enter either '1' or '2'. Exiting process.")
                 case _:
                     print("Unrecognized command.")
         except psycopg.errors.NumericValueOutOfRange:
