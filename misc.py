@@ -46,3 +46,31 @@ def rate_song(cursor, username, song_id, rating):
         print("Your rating must be an integer from 1-5 (inclusive).")
     except Exception as e:
         print("Unexpected error rating song: "+repr(e))
+
+def view_profile(cursor, username):
+    try:
+        collections_sql = """SELECT COUNT(*) 
+                             FROM collection 
+                             WHERE username = %s"""
+        cursor.execute(collections_sql, (username,))
+        collection_count = cursor.fetchone()[0]
+
+        following_sql = """SELECT COUNT(*) 
+                           FROM following 
+                           WHERE username1 = %s"""
+        cursor.execute(following_sql, (username,))
+        following_count = cursor.fetchone()[0]
+
+        followers_sql = """SELECT COUNT(*) 
+                           FROM following 
+                           WHERE username2 = %s"""
+        cursor.execute(followers_sql, (username,))
+        followers_count = cursor.fetchone()[0]
+        print(f"\n{username}'s Profile:")
+        print(f"--------------------------")
+        print(f"Number of collections: {collection_count}")
+        print(f"Following {following_count} users")
+        print(f"Followed by {followers_count} users")
+        print(f"--------------------------\n")
+    except Exception as e:
+        print("Error viewing profile: " + repr(e))
