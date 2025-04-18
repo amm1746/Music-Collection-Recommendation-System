@@ -132,6 +132,9 @@ def database_loop(cursor):
                     rating = input("Enter rating (1-5): ")
                     rate_song(cursor, current_user, song_id, rating)
 
+                case "view profile":
+                    view_profile(cursor, username)
+
                 case "top songs":
                     list_type = input("Enter '1' if you want to view 50 most popular songs in the last 30 days or '2' if you want to view 50 most popular songs among your followers: ")
                     if (list_type == '1'):
