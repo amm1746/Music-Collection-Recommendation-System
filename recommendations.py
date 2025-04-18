@@ -44,7 +44,7 @@ def top_songs_by_followers(cursor, username):
                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
                 INNER JOIN Following ON %s = Following.username1
-                LEFT JOIN Listens ON Following.username2 = Listens.username
+                INNER JOIN Listens ON Following.username2 = Listens.username AND Song.songid = Listens.songid
                 GROUP BY Song.title, Artist.artistname, Song.songID) AS T
              ORDER BY listen_count DESC
              LIMIT 50
