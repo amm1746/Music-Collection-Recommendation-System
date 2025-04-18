@@ -70,6 +70,7 @@ def top_genres(cursor):
                 INNER JOIN Song_genre ON Genre.genreid = Song_genre.genreid
                 INNER JOIN Song ON Song_genre.songid = Song.songid
                 INNER JOIN Listens ON Song.songid = Listens.songid
+                WHERE Listens.starttime >= CURRENT_DATE-30
                 GROUP BY Genre.genrename, Genre.genreid) AS T
             ORDER BY listen_count DESC
             LIMIT 5
