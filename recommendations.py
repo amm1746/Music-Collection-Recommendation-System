@@ -6,13 +6,14 @@ def top_songs_thirty_days(cursor):
     Returns:
         None
     """
+    
     sql = """SELECT title, artistname, listen_count FROM (
                 SELECT DISTINCT ON (Song.songID) Song.title, Artist.artistname, COUNT(Listens.songID) AS listen_count
                 FROM Song
                 INNER JOIN Artist_creates_song ON Song.songid = Artist_creates_song.songid
                 INNER JOIN Artist ON Artist_creates_song.artistid = Artist.artistid
-                LEFT JOIN Listens ON Song.songid = Listens.songid
-                WHERE DATE_PART('day', Listens.starttime) >= DATE_PART('day', NOW())-30
+                INNER JOIN Listens ON Song.songid = Listens.songid
+                WHERE Listens.starttime >= CURRENT_DATE-30
                 GROUP BY Song.title, Artist.artistname, Song.songID) AS T
              ORDER BY listen_count DESC
              LIMIT 50"""
