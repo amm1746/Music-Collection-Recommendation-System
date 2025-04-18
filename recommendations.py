@@ -20,7 +20,7 @@ def top_songs_thirty_days(cursor):
     cursor.execute(sql)
     rows = cursor.fetchall()
     if not rows:
-        print("\n What")
+        print("\n No songs listened to in last 30 days")
         return
         
     print(f"{'Song Name': <50} {'Artist': <50} {'Listen Count':<10}")
@@ -53,7 +53,7 @@ def top_songs_by_followers(cursor, username):
     cursor.execute(sql, (username,))
     rows = cursor.fetchall()
     if not rows:
-        print("\n What")
+        print("\n No top songs by followers")
         return
         
     print(f"{'Song Name': <50} {'Artist': <50} {'Listen Count':<10}")
@@ -62,3 +62,28 @@ def top_songs_by_followers(cursor, username):
     for row in rows:
         title, artistname, listen_count = row
         print(f"{title:<50} {artistname:<50} {listen_count}")
+    
+def top_genres(cursor):
+    sql = """SELECT genrename, listen_count FROM (
+                SELECT DISTINCT ON (Genre.genreid) Genre.genrename, COUNT(Listens.songID) AS listen_count
+                FROM Genre
+                INNER JOIN Song_genre ON Genre.genreid = Song_genre.genreid
+                INNER JOIN Song ON Song_genre.songid = Song.songid
+                INNER JOIN Listens ON Song.songid = Listens.songid
+                GROUP BY Genre.genrename, Genre.genreid) AS T
+            ORDER BY listen_count DESC
+            LIMIT 5
+            """
+    cursor.execute(sql)
+    rows = cursor.fetchall()
+    if not rows:
+        print("\n No genres listened to")
+        return
+        
+    print(f"{'Genre Name': <50} {'Listen Count':<10}")
+    print("-" * 193)
+
+    for row in rows:
+        genrename, listen_count = row
+        print(f"{genrename:<50} {listen_count}")
+

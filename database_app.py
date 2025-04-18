@@ -143,6 +143,10 @@ def database_loop(cursor):
                         top_songs_by_followers(cursor, current_user)
                     else:
                         print(f"Please enter either '1' or '2'. Exiting process.")
+                
+                case "top genres":
+                    top_genres(cursor)
+                    
                 case _:
                     print("Unrecognized command.")
         except psycopg.errors.NumericValueOutOfRange:
