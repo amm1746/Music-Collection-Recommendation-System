@@ -146,7 +146,17 @@ def database_loop(cursor):
                 
                 case "top genres":
                     top_genres(cursor)
-                    
+
+                case "for you":
+                    list_type = input("Enter 'artist' if you want to view songs by your top artists, 'genre' if you want to see songs with your top genres, or 'similar users' if you want songs that users like you listen to: ")
+                    if (list_type.lower() == 'artist'):
+                        recommend_songs_artist(cursor, current_user)
+                    elif (list_type.lower() == 'genre'):
+                        recommend_songs_genre(cursor, current_user)
+                    elif (list_type.lower() == 'similar users'):
+                        recommend_songs_users(cursor, current_user)
+                    else:
+                        print("Unrecognized command.")
                 case _:
                     print("Unrecognized command.")
         except psycopg.errors.NumericValueOutOfRange:
